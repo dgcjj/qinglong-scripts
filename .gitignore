@@ -1,0 +1,8 @@
+# secrets: never commit
+portainer-token.txt
+*.token
+*.env
+.env
+cookies*
+*.secret
+__pycache__/
