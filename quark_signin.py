@@ -124,13 +124,31 @@ def run_account(raw, index):
     return "\n".join(lines)
 
 
+def telegram(title, content):
+    """notify.py 不可用时的后备：直接用 TG_BOT_TOKEN / TG_USER_ID 发 Telegram。"""
+    token, chat = os.getenv("TG_BOT_TOKEN"), os.getenv("TG_USER_ID")
+    if not (token and chat):
+        print("（notify.py 不可用，也没配 TG_BOT_TOKEN/TG_USER_ID，跳过通知）")
+        return
+    host = os.getenv("TG_API_HOST") or "https://api.telegram.org"
+    if not host.startswith("http"):
+        host = "https://" + host
+    data = urllib.parse.urlencode({"chat_id": chat, "text": f"{title}\n\n{content}"}).encode()
+    try:
+        urllib.request.urlopen(f"{host}/bot{token}/sendMessage", data=data, timeout=20).read()
+        print("Telegram 通知已发送")
+    except Exception as e:
+        print(f"Telegram 通知失败：{e}")
+
+
 def notify(title, content):
     print(f"{title}\n{content}")
     try:
         sys.path.append("/ql/data/scripts")
-        from notify import send  # 青龙自带
-    except Exception:
-        print("（没找到青龙的 notify.py，跳过通知）")
+        from notify import send  # 青龙自带，依赖 requests
+    except Exception as e:
+        print(f"（青龙 notify.py 不可用：{e}，改用内置 Telegram）")
+        telegram(title, content)
         return
     send(title, content)
 
