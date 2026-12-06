@@ -164,7 +164,11 @@ def main():
             blocks.append(run_account(raw, i))
         except Exception as e:
             failed += 1
-            blocks.append(f"【账号{i}】❌ {e}\n  如果提示登录/凭证失效：重新抓包，更新 QUARK_COOKIE。")
+            blocks.append(
+                f"【账号{i}】❌ {e}\n"
+                "  如果提示登录/凭证失效：用 Reqable 重新抓包，更新 QUARK_COOKIE。\n"
+                "  去 设置 -> 通用 -> 关于本机 -> 证书信任设置 里把 Reqable CA 的信任打开再进行抓取。"
+            )
     title = "夸克签到" + ("：有失败 ❌" if failed else "：完成 ✅")
     notify(title, "\n\n".join(blocks))
     if failed:
